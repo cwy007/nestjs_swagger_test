@@ -5,10 +5,11 @@ import { UpdateAaaDto } from './dto/update-aaa.dto';
 
 @Controller('aaa')
 export class AaaController {
-  constructor(private readonly aaaService: AaaService) {}
+  constructor(private readonly aaaService: AaaService) { }
 
   @Post()
   create(@Body() createAaaDto: CreateAaaDto) {
+    console.log('Received CreateAaaDto:', createAaaDto);
     return this.aaaService.create(createAaaDto);
   }
 
@@ -24,6 +25,7 @@ export class AaaController {
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateAaaDto: UpdateAaaDto) {
+    console.log(`Received UpdateAaaDto for ID ${id}:`, updateAaaDto);
     return this.aaaService.update(+id, updateAaaDto);
   }
 

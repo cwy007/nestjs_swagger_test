@@ -5,7 +5,7 @@ export class Aaa {
 
   age: number;
 
-  sex: string;
+  sex: boolean;
 
   email: string;
 
