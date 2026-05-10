@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpStatus, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Param, Post, Query, UnauthorizedException } from '@nestjs/common';
 import { AppService } from './app.service';
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 
@@ -51,15 +51,23 @@ export class AppController {
     description: 'Resource retrieved successfully.',
     type: String,
   })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Unauthorized access to the resource.',
+  })
   @ApiParam({
     name: 'id',
     description: 'The ID of the resource to retrieve',
-    example: '12345',
+    example: 12345,
     required: true,
+    type: Number,
   })
   @Get('/resources/:id')
-  getResource(@Param('id') id: string): string {
+  getResource(@Param('id') id: number): string {
     console.log(`Received resource ID: ${id}`);
+    if (id !== 12345) {
+      throw new UnauthorizedException('You are not authorized to access this resource.');
+    }
     return `Resource ID: ${id}`;
   }
 
