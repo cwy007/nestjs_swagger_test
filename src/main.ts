@@ -10,6 +10,17 @@ async function bootstrap() {
     .setDescription('The NestJS API description')
     .setVersion('1.0')
     .addTag('nestjs')
+    .addBasicAuth({
+      type: 'http',
+      name: 'basic',
+      description: 'username and password based',
+    })
+    .addCookieAuth('session-id', {
+      type: 'apiKey',
+      name: 'cookie',
+      description: 'Cookie based',
+    })
+    .addBearerAuth({ type: 'http', name: 'bearer', description: 'jwt based' })
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document);

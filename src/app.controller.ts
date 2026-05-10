@@ -1,16 +1,21 @@
 import { Body, Controller, Get, HttpStatus, Param, Post, Query, UnauthorizedException } from '@nestjs/common';
 import { AppService } from './app.service';
-import { ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ApiBasicAuth, ApiBearerAuth, ApiBody, ApiCookieAuth, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { CreateResourceDto } from './create-resource.dto';
+import { ResourceVo } from './resource.vo';
 
+@ApiTags('AppController')
 @Controller()
 export class AppController {
   constructor(private readonly appService: AppService) { }
 
+  @ApiTags('Hello')
   @Get()
   getHello(): string {
     return this.appService.getHello();
   }
 
+  @ApiBearerAuth('bearer')
   @ApiOperation({
     summary: 'Get query parameters a and b',
     description:
@@ -41,6 +46,7 @@ export class AppController {
     return `Query parameters received: a=${a}, b=${b}`;
   }
 
+  @ApiCookieAuth('cookie')
   @ApiOperation({
     summary: 'Get a resource by ID',
     description:
@@ -71,19 +77,57 @@ export class AppController {
     return `Resource ID: ${id}`;
   }
 
+  @ApiBasicAuth('basic')
   @ApiOperation({
     summary: 'Create a new resource',
     description:
-      'This endpoint accepts a name in the request body and creates a new resource with that name.',
+      'This endpoint accepts a name, description, and tags in the request body and creates a new resource with those details.',
   })
   @ApiResponse({
-    status: 201,
+    status: HttpStatus.OK,
     description: 'Resource created successfully.',
-    type: String,
+    type: ResourceVo,
+    schema: {
+      example: {
+        id: 12345,
+        name: 'Example Resource',
+        description: 'This is an example resource created for demonstration purposes.',
+        tags: ['example', 'demo', 'nestjs'],
+      },
+    },
+  })
+  @ApiBody({
+    description: 'The details of the resource to create',
+    type: CreateResourceDto,
+    examples: {
+      example1: {
+        summary: 'Example resource creation',
+        value: {
+          name: 'Example Resource',
+          description: 'This is an example resource created for demonstration purposes.',
+          tags: ['example', 'demo', 'nestjs'],
+        },
+      },
+      example2: {
+        summary: 'Another example resource creation',
+        value: {
+          name: 'Another Example Resource',
+          description: 'This is another example resource created for demonstration purposes.',
+          tags: ['example', 'demo', 'nestjs'],
+        },
+      },
+    },
   })
   @Post('/resources')
-  createResource(@Body('name') name: string): string {
-    console.log('Creating a new resource', name);
-    return `Resource created with name: ${name}`;
+  createResource(@Body() createResourceDto: CreateResourceDto): ResourceVo {
+    console.log('Creating a new resource', createResourceDto);
+
+    const vo = new ResourceVo();
+    vo.id = Math.floor(Math.random() * 10000);
+    vo.name = createResourceDto.name;
+    vo.description = createResourceDto.description;
+    vo.tags = createResourceDto.tags;
+
+    return vo;
   }
 }
