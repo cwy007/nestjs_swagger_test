@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { AppService } from './app.service';
+import { ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 
 @Controller()
 export class AppController {
@@ -10,6 +11,30 @@ export class AppController {
     return this.appService.getHello();
   }
 
+  @ApiOperation({
+    summary: 'Get query parameters a and b',
+    description:
+      'This endpoint accepts query parameters a and b and returns them in the response.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Query parameters received successfully.',
+    type: String,
+  })
+  @ApiQuery({
+    name: 'a',
+    required: false,
+    description: 'The first query parameter',
+    type: String,
+    example: 'exampleValueA',
+  })
+  @ApiQuery({
+    name: 'b',
+    required: true,
+    description: 'The second query parameter',
+    type: String,
+    example: 'exampleValueB',
+  })
   @Get('/resources')
   getQuery(@Query('a') a: string, @Query('b') b: string): string {
     console.log(`Received query parameters: a=${a}, b=${b}`);
@@ -22,6 +47,16 @@ export class AppController {
     return `Resource ID: ${id}`;
   }
 
+  @ApiOperation({
+    summary: 'Create a new resource',
+    description:
+      'This endpoint accepts a name in the request body and creates a new resource with that name.',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Resource created successfully.',
+    type: String,
+  })
   @Post('/resources')
   createResource(@Body('name') name: string): string {
     console.log('Creating a new resource', name);
