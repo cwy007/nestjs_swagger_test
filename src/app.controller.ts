@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Param, Post, Query } from '@nestjs/common';
 import { AppService } from './app.service';
-import { ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 
 @Controller()
 export class AppController {
@@ -17,7 +17,7 @@ export class AppController {
       'This endpoint accepts query parameters a and b and returns them in the response.',
   })
   @ApiResponse({
-    status: 200,
+    status: HttpStatus.OK,
     description: 'Query parameters received successfully.',
     type: String,
   })
@@ -41,6 +41,22 @@ export class AppController {
     return `Query parameters received: a=${a}, b=${b}`;
   }
 
+  @ApiOperation({
+    summary: 'Get a resource by ID',
+    description:
+      'This endpoint accepts a resource ID as a path parameter and returns the corresponding resource.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Resource retrieved successfully.',
+    type: String,
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'The ID of the resource to retrieve',
+    example: '12345',
+    required: true,
+  })
   @Get('/resources/:id')
   getResource(@Param('id') id: string): string {
     console.log(`Received resource ID: ${id}`);
